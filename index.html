@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1E4A2E">
+<meta name="color-scheme" content="light">
+<meta name="format-detection" content="telephone=no">
+<title>跃芽上门体适能</title>
+<meta name="description" content="跃芽上门体适能：按国家卫生行业标准判读儿童 BMI，按生长门诊通用公式估算遗传身高区间。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231E4A2E'/%3E%3Cpath d='M16 25V13' stroke='%23EF9F27' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M16 15c0-4 3-6 6-6 0 4-2.5 6-6 6z' fill='%23EF9F27'/%3E%3Cpath d='M16 19c0-3.2-2.4-5-5-5 0 3.2 2 5 5 5z' fill='%23A8C6A0'/%3E%3C/svg%3E">
+<style>
+  :root{
+    color-scheme:light;
+    --ink:#1F2E22;
+    --green:#2F6B43;
+    --green-deep:#1E4A2E;
+    --orange:#EF9F27;
+    --clay:#8A4B3A;
+    --brick:#B4553C;
+    --amber:#C98A3B;
+    --paper:#FBFAF6;
+    --paper-2:#F3F1E8;
+    --line:#D5CFBC;
+    --line-soft:#E6E1D3;
+    --mute:#6B7568;
+    --mute-2:#918F82;
+    --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%;overflow-x:hidden}
+  body{
+    font-family:var(--sans);
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.65;
+    min-height:100vh;
+    min-height:100dvh;
+    overflow-x:hidden;
+  }
+  .wrap{
+    max-width:520px;margin:0 auto;
+    padding-left:calc(20px + env(safe-area-inset-left));
+    padding-right:calc(20px + env(safe-area-inset-right));
+    padding-bottom:calc(52px + env(safe-area-inset-bottom));
+  }
+
+  /* ── 页眉：一条绿带 + 卷尺刻度 ───────────────── */
+  header{
+    padding:calc(34px + env(safe-area-inset-top))
+            calc(20px + env(safe-area-inset-right)) 0
+            calc(20px + env(safe-area-inset-left));
+    background:var(--green-deep);
+    margin-bottom:0;
+    position:relative;overflow:hidden;
+  }
+  header::before{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:15px;
+    background:repeating-linear-gradient(to right,rgba(255,255,255,.5) 0 1.5px,transparent 1.5px 60px);
+  }
+  header::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:15px;
+    background:repeating-linear-gradient(to right,rgba(255,255,255,.3) 0 1px,transparent 1px 12px);
+    -webkit-mask-image:linear-gradient(to top,#000 0 7px,transparent 7px);
+    mask-image:linear-gradient(to top,#000 0 7px,transparent 7px);
+  }
+  header h1{
+    font-family:var(--serif);
+    font-size:30px;font-weight:600;letter-spacing:4px;
+    color:#fff;padding:0 0 34px;text-align:center;text-indent:4px;
+  }
+
+  /* ── 切换：报头式文字导航，不是胶囊 ───────────── */
+  .tabs{
+    display:flex;gap:28px;
+    border-bottom:1px solid var(--line);
+    margin:0 calc(-20px - env(safe-area-inset-right)) 4px calc(-20px - env(safe-area-inset-left));
+    padding:0 calc(20px + env(safe-area-inset-right)) 0 calc(20px + env(safe-area-inset-left));
+    position:sticky;top:0;z-index:20;
+    background:var(--paper);
+  }
+  .tabs button{
+    border:0;background:none;cursor:pointer;
+    font-family:var(--sans);font-size:15px;letter-spacing:1px;
+    color:var(--mute);padding:15px 1px 13px;
+    border-bottom:2px solid transparent;margin-bottom:-1px;
+    transition:color .2s ease,border-color .2s ease;
+  }
+  .tabs button[aria-selected="true"]{color:var(--green-deep);font-weight:600;border-bottom-color:var(--green-deep)}
+
+  /* ── 分栏：细线隔开，没有卡片 ───────────────── */
+  section[role="tabpanel"]{counter-reset:sec}
+  .card{
+    background:none;border:0;border-radius:0;box-shadow:none;
+    padding:26px 0 28px;
+    border-bottom:1px solid var(--line-soft);
+    margin:0;
+  }
+  .card-title{
+    counter-increment:sec;
+    font-family:var(--serif);font-size:14px;font-weight:600;letter-spacing:3px;
+    color:var(--green-deep);margin-bottom:20px;
+    display:flex;align-items:baseline;gap:11px;
+  }
+  .card-title::before{
+    content:counter(sec,decimal-leading-zero);
+    font-size:11px;letter-spacing:1px;color:var(--orange);font-weight:600;
+  }
+
+  /* ── 表单 ───────────────────────────────── */
+  .field{margin-bottom:22px}
+  .field:last-child{margin-bottom:0}
+  .field > label{
+    display:block;font-size:12px;color:var(--mute-2);letter-spacing:1.4px;margin-bottom:2px;
+  }
+  .seg{display:flex;border-bottom:1px solid var(--line)}
+  .seg label{flex:1;position:relative;cursor:pointer}
+  .seg input{position:absolute;opacity:0;pointer-events:none}
+  .seg span{
+    display:block;text-align:center;padding:13px 0 11px;font-size:15px;
+    color:var(--mute);letter-spacing:1px;
+    border-bottom:2px solid transparent;margin-bottom:-1px;
+    transition:color .18s ease,border-color .18s ease;
+  }
+  .seg input:checked + span{color:var(--green-deep);font-weight:600;border-bottom-color:var(--green-deep)}
+  .seg input:focus-visible + span{outline:2px solid var(--orange);outline-offset:-2px}
+
+  .num-row{
+    display:flex;align-items:baseline;gap:8px;
+    border-bottom:1px solid var(--line);padding-bottom:6px;
+    transition:border-color .2s ease;
+  }
+  .num-row:focus-within{border-bottom-color:var(--green-deep)}
+  .num-row input{
+    flex:1;min-width:0;border:0;outline:0;background:none;
+    font-family:var(--serif);font-size:32px;font-weight:600;color:var(--ink);
+    font-variant-numeric:tabular-nums;letter-spacing:.5px;
+  }
+  .num-row input::placeholder{color:#D9D4C3;font-weight:400}
+  .num-row input::-webkit-outer-spin-button,
+  .num-row input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .num-row input[type=number]{-moz-appearance:textfield}
+  .num-row .unit{font-size:12px;color:var(--mute-2);flex:none;letter-spacing:1px}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .two-col > *{min-width:0}
+
+  select,input[type="date"]{
+    width:100%;font-family:var(--sans);font-size:16px;color:var(--ink);
+    min-height:46px;padding:10px 0;
+    border:0;border-bottom:1px solid var(--line);border-radius:0;
+    background-color:transparent;outline:0;appearance:none;
+  }
+  select{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%236B7568' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 2px center;padding-right:26px;
+  }
+  select:focus,input[type="date"]:focus{border-bottom-color:var(--green-deep)}
+  .hint{font-size:11.5px;color:var(--mute-2);margin-top:9px;line-height:1.7}
+  .link-btn{
+    background:none;border:0;cursor:pointer;font-family:var(--sans);
+    font-size:12px;color:var(--green);letter-spacing:.5px;
+    border-bottom:1px solid rgba(47,107,67,.4);
+    padding:12px 1px 2px;margin:-12px -1px 0;
+    display:inline-flex;align-items:flex-end;min-height:44px;
+  }
+  .row-between{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+
+  /* ── 结果 ───────────────────────────────── */
+  .result{animation:rise .3s cubic-bezier(.22,.8,.3,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.result{animation:none}}
+
+  .big{
+    display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;
+    padding-bottom:20px;margin-bottom:22px;
+    border-bottom:1px solid var(--line);
+  }
+  .big .val{
+    font-family:var(--serif);font-size:64px;line-height:.88;font-weight:600;
+    font-variant-numeric:tabular-nums;letter-spacing:-1.5px;color:var(--green-deep);
+  }
+  .big .val-unit{font-size:11px;color:var(--mute-2);letter-spacing:1px;padding-bottom:6px;line-height:1.5}
+  .verdict{margin-left:auto;text-align:right;padding-bottom:2px}
+  .verdict .plain{font-family:var(--serif);font-size:27px;font-weight:600;letter-spacing:3px;line-height:1.2}
+  .verdict .term{font-size:11px;color:var(--mute-2);letter-spacing:1px;margin-top:4px}
+
+  /* 尺子 */
+  .ruler{margin:0 0 4px}
+  .ruler .track{display:flex;height:9px;background:var(--paper-2)}
+  .ruler .track i{display:block;height:100%}
+  .ruler .marker-lane{position:relative;height:36px;margin-top:-9px;pointer-events:none}
+  .ruler .marker{
+    position:absolute;top:0;transform:translateX(-50%);
+    display:flex;flex-direction:column;align-items:center;
+    transition:left .35s cubic-bezier(.22,.8,.3,1);
+  }
+  .ruler .marker .pin{width:2px;height:20px;background:var(--ink);box-shadow:0 0 0 2px var(--paper)}
+  .ruler .marker .cap{
+    margin-top:5px;font-family:var(--serif);font-size:12px;font-weight:600;
+    font-variant-numeric:tabular-nums;background:var(--ink);color:var(--paper);
+    padding:2px 7px;white-space:nowrap;letter-spacing:.5px;
+  }
+  .legend{display:flex;flex-wrap:wrap;gap:6px 13px;margin-top:16px;font-size:11px;color:var(--mute)}
+  .legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .legend i{width:9px;height:3px;flex:none}
+
+  /* 界值：表格式，不是方块 */
+  .cutline{
+    display:grid;grid-template-columns:1fr 1fr;gap:0;
+    margin-top:24px;border-top:1px solid var(--line-soft);
+  }
+  .cutline div{
+    background:none;border:0;border-radius:0;padding:11px 0 10px;
+    border-bottom:1px solid var(--line-soft);
+  }
+  .cutline div:nth-child(odd){padding-right:16px;border-right:1px solid var(--line-soft)}
+  .cutline div:nth-child(even){padding-left:16px}
+  .cutline dt{font-size:11px;color:var(--mute-2);letter-spacing:1px}
+  .cutline dd{
+    font-family:var(--serif);font-size:19px;font-weight:600;color:var(--ink);
+    font-variant-numeric:tabular-nums;margin-top:1px;
+  }
+
+  .say{
+    margin-top:22px;padding:2px 0 2px 15px;
+    border-left:2px solid var(--green);
+    font-size:13.5px;line-height:1.85;color:#3A4A3E;
+  }
+  .say.warn{border-left-color:var(--brick)}
+  .say.mid{border-left-color:var(--orange)}
+  .say b{color:var(--green-deep);font-weight:600}
+
+  .notice{
+    padding:2px 0 2px 15px;border-left:2px solid var(--amber);
+    font-size:13.5px;line-height:1.85;color:#6B5426;
+  }
+  .notice b{color:var(--clay)}
+
+  /* ── 身高区间条 ─────────────────────────── */
+  .range-block{margin:0}
+  .range-row{margin-bottom:28px}
+  .range-row:last-child{margin-bottom:0}
+  .range-head{
+    display:flex;justify-content:space-between;align-items:baseline;
+    font-size:12px;color:var(--mute);margin-bottom:13px;gap:10px;
+    padding-bottom:9px;border-bottom:1px solid var(--line-soft);
+  }
+  .range-head b{color:var(--green-deep);font-size:13px;letter-spacing:1.5px}
+  .range-head .mid-val{
+    font-family:var(--serif);font-size:21px;font-weight:600;color:var(--ink);
+    font-variant-numeric:tabular-nums;letter-spacing:.3px;
+  }
+  .range-bar{position:relative;height:32px}
+  .range-bar .base{position:absolute;top:11px;left:0;right:0;height:5px;background:var(--paper-2)}
+  .range-bar .span{
+    position:absolute;top:11px;height:5px;background:var(--green);
+    transition:left .35s cubic-bezier(.22,.8,.3,1),width .35s cubic-bezier(.22,.8,.3,1);
+  }
+  .range-bar .span.alt{background:var(--amber)}
+  .range-bar .dot{
+    position:absolute;top:7px;width:13px;height:13px;
+    background:var(--green-deep);transform:translateX(-50%) rotate(45deg);
+    box-shadow:0 0 0 2.5px var(--paper);
+    transition:left .35s cubic-bezier(.22,.8,.3,1);
+  }
+  .range-bar .dot.alt{background:var(--clay)}
+  .range-bar .edge{
+    position:absolute;top:24px;font-size:11px;color:var(--mute-2);
+    font-variant-numeric:tabular-nums;transform:translateX(-50%);white-space:nowrap;
+  }
+  .formula{
+    font-family:var(--serif);font-size:11.5px;color:var(--mute-2);
+    letter-spacing:.2px;margin-top:10px;font-variant-numeric:tabular-nums;
+  }
+
+  /* 交集区间：整条通栏绿带 */
+  .combined{
+    margin:30px calc(-20px - env(safe-area-inset-right)) 0 calc(-20px - env(safe-area-inset-left));
+    padding:22px calc(20px + env(safe-area-inset-right)) 24px calc(20px + env(safe-area-inset-left));
+    background:var(--green-deep);color:var(--paper);
+  }
+  .combined .lab{font-size:11px;color:rgba(255,255,255,.55);letter-spacing:2px}
+  .combined .v{
+    font-family:var(--serif);font-size:35px;font-weight:600;letter-spacing:.5px;
+    font-variant-numeric:tabular-nums;margin-top:6px;
+  }
+  .combined .v em{font-style:normal;font-size:14px;color:rgba(255,255,255,.6);letter-spacing:0}
+  .combined p{font-size:12px;color:rgba(255,255,255,.62);line-height:1.8;margin-top:11px}
+
+  /* ── 说明：细线折叠，无边框 ─────────────────── */
+  details{
+    border:0;border-radius:0;background:none;margin:0;
+    border-bottom:1px solid var(--line-soft);
+  }
+  details summary{
+    list-style:none;cursor:pointer;padding:20px 0;
+    font-size:13.5px;color:var(--green-deep);letter-spacing:1px;
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+  }
+  details summary::-webkit-details-marker{display:none}
+  details summary::after{
+    content:"";width:7px;height:7px;flex:none;
+    border-right:1.5px solid var(--mute-2);border-bottom:1.5px solid var(--mute-2);
+    transform:rotate(45deg) translateY(-2px);transition:transform .2s ease;
+  }
+  details[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
+  details .body{padding:0 0 24px;font-size:12.5px;line-height:1.9;color:var(--mute)}
+  details .body p{margin-bottom:11px}
+  details .body p:last-child{margin-bottom:0}
+  details .body b{color:var(--ink);font-weight:600}
+  details .body .src{font-family:var(--serif);color:var(--green);font-size:12.5px;letter-spacing:.2px}
+
+  footer{text-align:center;padding:34px 4px 0}
+  footer .fm{font-family:var(--serif);font-size:15px;letter-spacing:5px;color:var(--green-deep);text-indent:5px}
+  footer p{font-size:11.5px;color:var(--mute-2);margin-top:9px;line-height:1.85}
+
+  /* ── 小屏 ───────────────────────────────── */
+  @media (max-width:359px){
+    header h1{font-size:26px;letter-spacing:3px;text-indent:3px}
+    .tabs{gap:20px}
+    .big .val{font-size:52px}
+    .verdict .plain{font-size:22px;letter-spacing:2px}
+    .num-row input{font-size:27px}
+    .two-col{gap:16px}
+    .cutline dd{font-size:17px}
+    .cutline div:nth-child(odd){padding-right:11px}
+    .cutline div:nth-child(even){padding-left:11px}
+    .combined .v{font-size:29px}
+    .range-head .mid-val{font-size:18px}
+    .legend{font-size:10.5px;gap:5px 10px}
+  }
+  @media (max-height:520px) and (orientation:landscape){
+    header{padding-top:calc(20px + env(safe-area-inset-top))}
+    header h1{font-size:24px;padding-bottom:24px}
+  }
+
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap" style="padding:0">
+    <h1>跃芽上门体适能</h1>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-bmi" aria-controls="panel-bmi" aria-selected="true">体重 BMI</button>
+    <button role="tab" id="tab-ht" aria-controls="panel-ht" aria-selected="false">身高预估</button>
+  </div>
+
+  <!-- ══════════ BMI ══════════ -->
+  <section id="panel-bmi" role="tabpanel" aria-labelledby="tab-bmi">
+
+    <div class="card">
+      <div class="card-title">孩子的情况</div>
+
+      <div class="field">
+        <label>性别</label>
+        <div class="seg">
+          <label><input type="radio" name="sex" value="m" checked><span>男孩</span></label>
+          <label><input type="radio" name="sex" value="f"><span>女孩</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="row-between">
+          <label for="age" style="margin:0">年龄</label>
+          <button type="button" class="link-btn" id="toggleDob">用生日算</button>
+        </div>
+        <div id="ageWrap" style="margin-top:8px">
+          <select id="age"></select>
+          <p class="hint">按实足年龄、以半岁为一档（国标算法）。比如 9 岁 8 个月，选 9.5 岁。</p>
+        </div>
+        <div id="dobWrap" hidden style="margin-top:8px">
+          <input type="date" id="dob">
+          <p class="hint" id="dobOut">选好生日会自动换算成国标的半岁档。</p>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <label for="h">身高</label>
+          <div class="num-row">
+            <input type="number" id="h" inputmode="decimal" step="0.1" placeholder="130" autocomplete="off">
+            <span class="unit">cm</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="w">体重</label>
+          <div class="num-row">
+            <input type="number" id="w" inputmode="decimal" step="0.1" placeholder="28" autocomplete="off">
+            <span class="unit">kg</span>
+          </div>
+        </div>
+      </div>
+      <p class="hint">身高体重都用实测值。早上和晚上量身高会差半厘米左右，固定一个时间量就行。</p>
+    </div>
+
+    <div id="bmiOut"></div>
+
+    <details>
+      <summary>这个判定是按什么标准来的</summary>
+      <div class="body">
+        <p><b>孩子的 BMI 不能套大人那套 18.5 / 24 / 28。</b>同样一个 BMI 值，在 7 岁男孩身上是超重，在 15 岁男孩身上还算正常——所以必须分年龄、分性别查表。</p>
+        <p>本页用的是两份国家卫生行业标准：</p>
+        <p class="src">WS/T 586—2018《学龄儿童青少年超重与肥胖筛查》</p>
+        <p style="margin-top:-4px">给出 6～18 岁分性别、分半岁档的「超重」和「肥胖」界值。BMI 大于等于超重界值、小于肥胖界值为超重；大于等于肥胖界值为肥胖。</p>
+        <p class="src">WS/T 456—2014《学龄儿童青少年营养不良筛查》</p>
+        <p style="margin-top:-4px">给出同样分档的「轻度消瘦」和「中重度消瘦」界值范围。</p>
+        <p><b>两个提醒。</b>一是这两份标准都只覆盖 6～18 岁，不满 6 岁的孩子国标不用 BMI 判定，要看儿保科的生长曲线（身高别体重），本页不给结论。二是 BMI 是筛查工具，不是诊断：肌肉量大的孩子会被算高，骨架小的孩子会被算低，真有疑问以医生的判断为准。</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ══════════ 身高 ══════════ -->
+  <section id="panel-ht" role="tabpanel" aria-labelledby="tab-ht" hidden>
+
+    <div class="card">
+      <div class="card-title">爸爸妈妈的身高</div>
+
+      <div class="field">
+        <label>孩子性别</label>
+        <div class="seg">
+          <label><input type="radio" name="csex" value="m" checked><span>男孩</span></label>
+          <label><input type="radio" name="csex" value="f"><span>女孩</span></label>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <label for="fh">爸爸身高</label>
+          <div class="num-row">
+            <input type="number" id="fh" inputmode="decimal" step="0.1" placeholder="172" autocomplete="off">
+            <span class="unit">cm</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="mh">妈妈身高</label>
+          <div class="num-row">
+            <input type="number" id="mh" inputmode="decimal" step="0.1" placeholder="160" autocomplete="off">
+            <span class="unit">cm</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="htOut"></div>
+
+    <details>
+      <summary>这两个公式是怎么来的</summary>
+      <div class="body">
+        <p><b>遗传靶身高（CMH）</b>：男孩＝（爸爸＋妈妈＋13）÷2，女孩＝（爸爸＋妈妈−13）÷2，上下浮动约 5 cm。这是国内生长发育门诊用了几十年的算法，好记、够用。</p>
+        <p><b>FPH 回归公式</b>：男孩＝45.99＋0.78×父母平均身高，女孩＝37.85＋0.75×父母平均身高，上下浮动 5.29 cm。它是拿大样本回归出来的，系数小于 1，等于把「均值回归」也算进去了——父母特别高的，孩子多半没那么高；父母偏矮的，孩子多半比父母高一点。所以两个公式在父母身高偏高或偏矮时会分开，中间地带基本重合。</p>
+        <p><b>两个都给你，是因为谁也不敢说哪个一定准。</b>两条区间重叠的那一段，是最值得参考的范围。</p>
+        <p><b>最要紧的一句</b>：这算的是遗传给的区间，不是预言，更不是承诺。身高的遗传度大约 80%——这是群体统计的说法，意思是「同一人群里人和人的身高差异，八成能由基因解释」，不是「你孩子的身高有 80% 已经被锁死」。营养、睡眠、运动、生病，决定孩子最后落在区间的上沿还是下沿。</p>
+      </div>
+    </details>
+  </section>
+
+  <footer>
+    <div class="fm">跃芽</div>
+    <p>上门儿童体适能 · 贵阳观山湖<br>本页只做筛查参考，不构成医疗建议</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ── 数据：WS/T 586—2018 表1 ──────────────────
+     6.0～18.0 岁，半岁一档
+     [男超重, 男肥胖, 女超重, 女肥胖]  单位 kg/m² */
+  var T586 = {
+    6.0:[16.4,17.7,16.2,17.5], 6.5:[16.7,18.1,16.5,18.0],
+    7.0:[17.0,18.7,16.8,18.5], 7.5:[17.4,19.2,17.2,19.0],
+    8.0:[17.8,19.7,17.6,19.4], 8.5:[18.1,20.3,18.1,19.9],
+    9.0:[18.5,20.8,18.5,20.4], 9.5:[18.9,21.4,19.0,21.0],
+    10.0:[19.2,21.9,19.5,21.5], 10.5:[19.6,22.5,20.0,22.1],
+    11.0:[19.9,23.0,20.5,22.7], 11.5:[20.3,23.6,21.1,23.3],
+    12.0:[20.7,24.1,21.5,23.9], 12.5:[21.0,24.7,21.9,24.5],
+    13.0:[21.4,25.2,22.2,25.0], 13.5:[21.9,25.7,22.6,25.6],
+    14.0:[22.3,26.1,22.8,25.9], 14.5:[22.6,26.4,23.0,26.3],
+    15.0:[22.9,26.6,23.2,26.6], 15.5:[23.1,26.9,23.4,26.9],
+    16.0:[23.3,27.1,23.6,27.1], 16.5:[23.5,27.4,23.7,27.4],
+    17.0:[23.7,27.6,23.8,27.6], 17.5:[23.8,27.8,23.9,27.8],
+    18.0:[24.0,28.0,24.0,28.0]
+  };
+
+  /* ── 数据：WS/T 456—2014 表B.1 ─────────────────
+     6.0～17.5 岁（末档为 17.5～18.0）
+     [男中重度消瘦界值, 男轻度消瘦上限, 女中重度消瘦界值, 女轻度消瘦上限] */
+  var T456 = {
+    6.0:[13.2,13.4,12.8,13.1], 6.5:[13.4,13.8,12.9,13.3],
+    7.0:[13.5,13.9,13.0,13.4], 7.5:[13.5,13.9,13.0,13.5],
+    8.0:[13.6,14.0,13.1,13.6], 8.5:[13.6,14.0,13.1,13.7],
+    9.0:[13.7,14.1,13.2,13.8], 9.5:[13.8,14.2,13.2,13.9],
+    10.0:[13.9,14.4,13.3,14.0], 10.5:[14.0,14.6,13.4,14.1],
+    11.0:[14.2,14.9,13.7,14.3], 11.5:[14.3,15.1,13.9,14.5],
+    12.0:[14.4,15.4,14.1,14.7], 12.5:[14.5,15.6,14.3,14.9],
+    13.0:[14.8,15.9,14.6,15.3], 13.5:[15.0,16.1,14.9,15.6],
+    14.0:[15.3,16.4,15.3,16.0], 14.5:[15.5,16.7,15.7,16.3],
+    15.0:[15.8,16.9,16.0,16.6], 15.5:[16.0,17.0,16.2,16.8],
+    16.0:[16.2,17.3,16.4,17.0], 16.5:[16.4,17.5,16.5,17.1],
+    17.0:[16.6,17.7,16.6,17.2], 17.5:[16.8,17.9,16.7,17.3]
+  };
+
+  var BANDS = {
+    severe:{plain:"明显偏瘦",term:"国标判定：中重度消瘦",color:"var(--clay)",tone:"warn"},
+    mild:  {plain:"偏瘦",    term:"国标判定：轻度消瘦",  color:"var(--amber)",tone:"mid"},
+    normal:{plain:"正常",    term:"国标判定：正常范围",  color:"var(--green)",tone:""},
+    over:  {plain:"偏胖",    term:"国标判定：超重",      color:"var(--orange)",tone:"mid"},
+    obese: {plain:"偏胖",    term:"国标判定：肥胖",      color:"var(--brick)",tone:"warn"}
+  };
+
+  var SAY = {
+    severe:"体重明显低于同年龄同性别的正常范围。<b>先别急着安排运动</b>——建议带孩子去儿保科或儿科看一次，把吸收、饮食结构、有没有慢性问题排一遍，再谈练什么。",
+    mild:"体重比正常范围低一点。这个阶段的重点是<b>把三餐和睡眠稳住</b>，运动上先加力量和协调类的动作，别一上来就堆有氧和跑量。",
+    normal:"体重在正常范围内。接下来值得盯的<b>不是体重数字，是动作能力和运动习惯</b>——跑跳的姿势对不对、能不能坚持下来，比秤上多一斤少一斤重要得多。",
+    over:"体重高于同年龄同性别的正常范围。<b>别只盯着体重秤</b>，看腰围和体力的变化更实在。孩子还在长个子，只要体重先稳住、身高继续长，BMI 会自己降下来。",
+    obese:"已经超过国标的肥胖界值。建议先去儿保科做一次评估。运动上要<b>避开高冲击的连续跳跃动作</b>，保护膝盖和脚踝，从走、蹲、推拉这类动作起步。"
+  };
+
+  var $ = function(s){return document.querySelector(s)};
+  var esc = function(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})};
+
+  /* ── 年龄下拉 ───────────────────── */
+  var ageSel = $("#age");
+  for(var a=6;a<=18.0001;a+=0.5){
+    var o=document.createElement("option");
+    o.value=a.toFixed(1);
+    o.textContent=a.toFixed(1).replace(".0","")+(a%1?" 岁":" 岁");
+    if(Math.abs(a-9)<1e-9) o.selected=true;
+    ageSel.appendChild(o);
+  }
+
+  /* 生日 → 国标半岁档（实足年龄，满 6 个月进半档） */
+  function ageFromDob(dobStr){
+    var d=new Date(dobStr+"T00:00:00"), now=new Date();
+    if(isNaN(d)) return null;
+    var y=now.getFullYear()-d.getFullYear();
+    var m=now.getMonth()-d.getMonth();
+    if(now.getDate()<d.getDate()) m--;
+    if(m<0){y--;m+=12}
+    if(y<0) return null;
+    return y+(m>=6?0.5:0);
+  }
+
+  $("#toggleDob").addEventListener("click",function(){
+    var byDob=$("#dobWrap").hidden;
+    $("#dobWrap").hidden=!byDob;
+    $("#ageWrap").hidden=byDob;
+    this.textContent=byDob?"直接选年龄":"用生日算";
+    calcBmi();
+  });
+
+  $("#dob").addEventListener("change",function(){
+    var a=ageFromDob(this.value);
+    if(a===null){$("#dobOut").textContent="日期填得不对，检查一下。";return}
+    $("#dobOut").innerHTML="实足年龄 <b style='color:var(--green-deep)'>"+a.toFixed(1)+" 岁</b>（国标半岁档）";
+    calcBmi();
+  });
+
+  function currentAge(){
+    if($("#dobWrap").hidden) return parseFloat(ageSel.value);
+    var a=ageFromDob($("#dob").value);
+    return a===null?NaN:a;
+  }
+
+  function bucket(age,table,max){
+    var b=Math.floor(age*2)/2;
+    if(b<6) b=6;
+    if(b>max) b=max;
+    return table[b.toFixed(1)]||table[b];
+  }
+
+  /* ── BMI 计算 ───────────────────── */
+  function calcBmi(){
+    var out=$("#bmiOut");
+    var age=currentAge();
+    var sex=document.querySelector('input[name="sex"]:checked').value;
+    var h=parseFloat($("#h").value), w=parseFloat($("#w").value);
+
+    if(!isFinite(age)){out.innerHTML="";return}
+
+    if(age<6){
+      out.innerHTML='<div class="card result"><div class="notice">'+
+        '<b>不满 6 岁，这里不给 BMI 结论。</b><br>'+
+        '国家标准里的 BMI 筛查从 6 岁起算，更小的孩子判胖瘦看的是儿保科的生长曲线（身高别体重），不是 BMI。'+
+        '硬套一个数字出来只会误导，所以这一档我们空着——带孩子做儿保体检时看曲线更准。</div></div>';
+      return;
+    }
+    if(!isFinite(h)||!isFinite(w)||h<60||h>220||w<5||w>150){
+      out.innerHTML='<div class="card result"><p class="hint" style="margin:0">把身高和体重填上，结果会直接出来。</p></div>';
+      return;
+    }
+
+    var bmi=Math.round(w/Math.pow(h/100,2)*10)/10;
+    var t6=bucket(age,T586,18), t4=bucket(age,T456,17.5);
+    var over  = sex==="m"?t6[0]:t6[2];
+    var obese = sex==="m"?t6[1]:t6[3];
+    var sev   = sex==="m"?t4[0]:t4[2];
+    var mild  = sex==="m"?t4[1]:t4[3];
+
+    var key = bmi<=sev?"severe" : bmi<=mild?"mild" : bmi>=obese?"obese" : bmi>=over?"over" : "normal";
+    var band=BANDS[key];
+
+    /* 尺子：域 = [10, 肥胖界值+5] */
+    var lo=10, hi=Math.round((obese+5)*10)/10;
+    var pct=function(v){return Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100))};
+    var segs=[
+      ["var(--clay)",  pct(sev)],
+      ["var(--amber)", pct(mild)-pct(sev)],
+      ["var(--green)", pct(over)-pct(mild)],
+      ["var(--orange)",pct(obese)-pct(over)],
+      ["var(--brick)", 100-pct(obese)]
+    ];
+    var track=segs.map(function(s){return '<i style="width:'+s[1].toFixed(2)+'%;background:'+s[0]+'"></i>'}).join("");
+
+    /* 离最近一条线还差多少 */
+    var gap="";
+    if(key==="normal"){
+      var dUp=Math.round((over-bmi)*10)/10, dDn=Math.round((bmi-mild)*10)/10;
+      gap = dUp<=dDn
+        ? "离超重线还有 "+dUp.toFixed(1)+"，"
+        : "离偏瘦线还有 "+dDn.toFixed(1)+"，";
+      gap += "在正常带里靠"+(dUp<=dDn?"上":"下")+"的位置。";
+    } else if(key==="over"){
+      gap="离肥胖线还有 "+(Math.round((obese-bmi)*10)/10).toFixed(1)+"，回到正常需要降到 "+over.toFixed(1)+" 以下。";
+    } else if(key==="obese"){
+      gap="回到超重区间需要降到 "+obese.toFixed(1)+" 以下。";
+    } else if(key==="mild"){
+      gap="回到正常需要涨到 "+(Math.round((mild+0.1)*10)/10).toFixed(1)+" 以上。";
+    } else {
+      gap="正常范围的下沿是 "+(Math.round((mild+0.1)*10)/10).toFixed(1)+"。";
+    }
+
+    out.innerHTML =
+      '<div class="card result">'+
+        '<div class="card-title">结果</div>'+
+        '<div class="big">'+
+          '<span class="val">'+bmi.toFixed(1)+'</span>'+
+          '<span class="val-unit">kg/m²<br>BMI</span>'+
+          '<div class="verdict">'+
+            '<div class="plain" style="color:'+band.color+'">'+band.plain+'</div>'+
+            '<div class="term">'+band.term+'</div>'+
+          '</div>'+
+        '</div>'+
+
+        '<div class="ruler">'+
+          '<div class="track">'+track+'</div>'+
+          '<div class="marker-lane"><div class="marker" style="left:'+pct(bmi).toFixed(2)+'%">'+
+            '<span class="pin"></span><span class="cap">'+bmi.toFixed(1)+'</span>'+
+          '</div></div>'+
+          '<div class="legend">'+
+            '<span><i style="background:var(--clay)"></i>中重度消瘦</span>'+
+            '<span><i style="background:var(--amber)"></i>轻度消瘦</span>'+
+            '<span><i style="background:var(--green)"></i>正常</span>'+
+            '<span><i style="background:var(--orange)"></i>超重</span>'+
+            '<span><i style="background:var(--brick)"></i>肥胖</span>'+
+          '</div>'+
+        '</div>'+
+
+        '<dl class="cutline">'+
+          '<div><dt>正常范围</dt><dd>'+(Math.round((mild+0.1)*10)/10).toFixed(1)+'–'+(Math.round((over-0.1)*10)/10).toFixed(1)+'</dd></div>'+
+          '<div><dt>偏瘦（消瘦）</dt><dd>≤ '+mild.toFixed(1)+'</dd></div>'+
+          '<div><dt>超重</dt><dd>≥ '+over.toFixed(1)+'</dd></div>'+
+          '<div><dt>肥胖</dt><dd>≥ '+obese.toFixed(1)+'</dd></div>'+
+        '</dl>'+
+        '<p class="hint">'+(sex==="m"?"男孩":"女孩")+' · '+age.toFixed(1)+' 岁档 · '+gap+
+          '（这一档的中重度消瘦线是 '+sev.toFixed(1)+'）</p>'+
+
+        '<div class="say '+band.tone+'">'+SAY[key]+'</div>'+
+      '</div>';
+  }
+
+  /* ── 身高区间 ───────────────────── */
+  function calcHt(){
+    var out=$("#htOut");
+    var sex=document.querySelector('input[name="csex"]:checked').value;
+    var f=parseFloat($("#fh").value), m=parseFloat($("#mh").value);
+
+    if(!isFinite(f)||!isFinite(m)||f<120||f>230||m<120||m>230){
+      out.innerHTML='<div class="card result"><p class="hint" style="margin:0">把爸爸妈妈的身高填上，区间会直接出来。</p></div>';
+      return;
+    }
+
+    var mid=(f+m)/2;
+    var cmh = sex==="m" ? (f+m+13)/2 : (f+m-13)/2;
+    var fph = sex==="m" ? 45.99+0.78*mid : 37.85+0.75*mid;
+    var cmhLo=cmh-5,    cmhHi=cmh+5;
+    var fphLo=fph-5.29, fphHi=fph+5.29;
+
+    /* 两条区间的交集 = 最值得参考的一段 */
+    var ovLo=Math.max(cmhLo,fphLo), ovHi=Math.min(cmhHi,fphHi);
+    var hasOv=ovHi-ovLo>0.5;
+
+    var lo=Math.min(cmhLo,fphLo)-4, hi=Math.max(cmhHi,fphHi)+4;
+    var pct=function(v){return (v-lo)/(hi-lo)*100};
+    var r1=function(v){return v.toFixed(1)};
+
+    function bar(a,b,c,alt){
+      return '<div class="range-bar">'+
+        '<div class="base"></div>'+
+        '<div class="span'+(alt?" alt":"")+'" style="left:'+pct(a).toFixed(2)+'%;width:'+(pct(b)-pct(a)).toFixed(2)+'%"></div>'+
+        '<div class="dot'+(alt?" alt":"")+'" style="left:'+pct(c).toFixed(2)+'%"></div>'+
+        '<span class="edge" style="left:'+pct(a).toFixed(2)+'%">'+r1(a)+'</span>'+
+        '<span class="edge" style="left:'+pct(b).toFixed(2)+'%">'+r1(b)+'</span>'+
+      '</div>';
+    }
+
+    out.innerHTML =
+      '<div class="card result">'+
+        '<div class="card-title">遗传身高区间</div>'+
+        '<div class="range-block">'+
+
+          '<div class="range-row">'+
+            '<div class="range-head"><b>遗传靶身高 CMH</b><span class="mid-val">'+r1(cmh)+' cm</span></div>'+
+            bar(cmhLo,cmhHi,cmh,false)+
+            '<p class="formula">（'+r1(f)+' ＋ '+r1(m)+' '+(sex==="m"?"＋":"−")+' 13）÷ 2 ± 5</p>'+
+          '</div>'+
+
+          '<div class="range-row">'+
+            '<div class="range-head"><b>FPH 回归公式</b><span class="mid-val">'+r1(fph)+' cm</span></div>'+
+            bar(fphLo,fphHi,fph,true)+
+            '<p class="formula">'+(sex==="m"?"45.99 ＋ 0.78":"37.85 ＋ 0.75")+' × '+r1(mid)+' ± 5.29</p>'+
+          '</div>'+
+
+        '</div>'+
+
+        '<div class="combined">'+
+          '<div class="lab">'+(hasOv?"两个公式都覆盖到的一段":"两个公式给出的整体范围")+'</div>'+
+          '<div class="v">'+(hasOv?r1(ovLo)+' – '+r1(ovHi):r1(Math.min(cmhLo,fphLo))+' – '+r1(Math.max(cmhHi,fphHi)))+' <em>cm</em></div>'+
+          '<p>'+(hasOv
+            ? "这是遗传给的参考区间，不是预言。落在上沿还是下沿，看营养、睡眠、运动和有没有生病——这部分是可以争取的。"
+            : "父母身高差得比较多，两个公式分开了，把整段都当参考范围看。落在哪一头，看营养、睡眠、运动和有没有生病。")+'</p>'+
+        '</div>'+
+
+        '<div class="say">谁要是跟你保证「练几个月能长几厘米」，<b>那句话本身就是不能信的信号</b>。运动能做的是把该长的长足，不是改写基因。</div>'+
+      '</div>';
+  }
+
+  /* ── 切换 ───────────────────── */
+  var tabs=[["#tab-bmi","#panel-bmi"],["#tab-ht","#panel-ht"]];
+  tabs.forEach(function(t,i){
+    $(t[0]).addEventListener("click",function(){
+      tabs.forEach(function(x,j){
+        $(x[0]).setAttribute("aria-selected",i===j);
+        $(x[1]).hidden=i!==j;
+      });
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+  });
+
+  /* ── 绑定 ───────────────────── */
+  ["#h","#w","#age"].forEach(function(s){
+    $(s).addEventListener("input",calcBmi);
+    $(s).addEventListener("change",calcBmi);
+  });
+  document.querySelectorAll('input[name="sex"]').forEach(function(el){
+    el.addEventListener("change",calcBmi);
+  });
+  ["#fh","#mh"].forEach(function(s){$(s).addEventListener("input",calcHt)});
+  document.querySelectorAll('input[name="csex"]').forEach(function(el){
+    el.addEventListener("change",calcHt);
+  });
+
+  calcBmi();
+  calcHt();
+})();
+</script>
+</body>
+</html>
